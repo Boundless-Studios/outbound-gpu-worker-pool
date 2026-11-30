@@ -5,6 +5,9 @@
 # ComfyUI templates. Supply an approved Python 3.13 base image by full digest.
 ARG BASE_IMAGE
 FROM ${BASE_IMAGE}
+# Oct 2026 eMudhra CA key compromise: refresh the system CA bundle and make pip use it.
+RUN apt-get update && apt-get install -y --only-upgrade ca-certificates && rm -rf /var/lib/apt/lists/*
+ENV PIP_CERT=/etc/ssl/certs/ca-certificates.crt
 WORKDIR /opt/ogwp/source
 COPY pyproject.toml README.md ./
 COPY src ./src
