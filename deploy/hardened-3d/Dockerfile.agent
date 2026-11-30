@@ -2,9 +2,21 @@
 # Build context: a clean export of this repository at a commit that includes the
 # engine plugin's HTTP transport (6f43b02 or later). The `aismith-engine` plugin
 # ships in the package, so no extra code is needed; the engine worker loads no
-# ComfyUI templates. Supply an approved Python 3.13 base image by full digest.
+# ComfyUI templates. Supply an approved Debian- or Ubuntu-based Python 3.13 base
+# image (the build uses apt-get and runs as root until USER) by full digest.
 ARG BASE_IMAGE
 FROM ${BASE_IMAGE}
+# Oct 2026 eMudhra CA key compromise: refresh the system CA bundle and make pip use it.
+RUN apt-get update && apt-get install -y --only-upgrade ca-certificates && rm -rf /var/lib/apt/lists/*
+ENV PIP_CERT=/etc/ssl/certs/ca-certificates.crt
+# pip >= 24.2 adds PIP_CERT to its own bundled certifi instead of replacing it, so
+# upgrade pip to a release whose bundled certifi drops the compromised root (26.2.2+).
+# The upgrade itself trusts only the OS bundle: legacy-certs on pip >= 24.2, PIP_CERT
+# alone on older pip (which rejects legacy-certs).
+RUN if PIP_USE_DEPRECATED=legacy-certs python -m pip --version >/dev/null 2>&1; then \
+      export PIP_USE_DEPRECATED=legacy-certs; \
+    fi; \
+    python -m pip install --no-cache-dir --upgrade "pip>=26.2.2"
 WORKDIR /opt/ogwp/source
 COPY pyproject.toml README.md ./
 COPY src ./src
