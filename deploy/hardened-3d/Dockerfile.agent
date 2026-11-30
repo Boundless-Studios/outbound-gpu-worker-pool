@@ -2,7 +2,8 @@
 # Build context: a clean export of this repository at a commit that includes the
 # engine plugin's HTTP transport (6f43b02 or later). The `aismith-engine` plugin
 # ships in the package, so no extra code is needed; the engine worker loads no
-# ComfyUI templates. Supply an approved Python 3.13 base image by full digest.
+# ComfyUI templates. Supply an approved Debian- or Ubuntu-based Python 3.13 base
+# image (the build uses apt-get and runs as root until USER) by full digest.
 ARG BASE_IMAGE
 FROM ${BASE_IMAGE}
 # Oct 2026 eMudhra CA key compromise: refresh the system CA bundle and make pip use it.
